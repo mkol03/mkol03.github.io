@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мир путешествий и приключений</title>
+    <style>
+        /* ОСНОВНЫЕ СТИЛИ (ДЛЯ КОМПЬЮТЕРА) */
+        body {
+            background: url('images/image.jpg') center/cover no-repeat fixed;
+            margin: 0;
+            padding: 0;
+            font-family: Arial;
+            min-height: 100vh;
+        }
+        
+        header {
+            background: #fffaf0;
+            padding: 20px;
+            text-align: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        main {
+            max-width: 800px;
+            margin: 120px auto 20px;
+            padding: 20px;
+            background: #fffaf0;
+            border-radius: 8px;
+        }
+        
+        section {
+            margin-bottom: 50px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            scroll-margin-top: 100px;
+        }
+        
+        /* Плавная прокрутка */
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+        
+        /* Стиль для активной ссылки */
+        .active {
+            background-color: #FFE4B5;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        
+        /* Стили для галереи */
+        .gallery-item {
+            background: #F5DEB3;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .gallery-item:hover {
+            background: #D2B48C;
+            transform: translateX(5px);
+        }
+        
+        /* Стили для модального окна */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+        
+        .modal-content {
+            background-color: #FAEBD7;
+            margin: 2% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 15px;
+            top: 10px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .close:hover {
+            color: #000;
+            background: rgba(255, 255, 255, 1);
+            transform: scale(1.1);
+        }
+        
+        .modal-title {
+            color: #2F4F4F;
+            margin-top: 0;
+        }
+        
+        /* Добавляем псевдо-элемент для корректного отступа */
+        section::before {
+            content: "";
+            display: block;
+            height: 80px;
+            margin-top: -80px;
+            visibility: hidden;
+        }
+
+        /* Стили для слайдера */
+        .slider {
+            position: relative;
+            width: 100%;
+            max-height: 400px;
+            overflow: hidden;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            z-index: 1;
+        }
+        
+        .slides {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            height: 100%;
+        }
+        
+        .slide {
+            min-width: 100%;
+            transition: opacity 0.5s ease;
+        }
+        
+        .slide img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 15px;
+            font-size: 24px;
+            z-index: 10;
+            transition: background-color 0.3s ease;
+        }
+        
+        .slider-btn:hover {
+            background-color: rgba(0,0,0,0.8);
+        }
+        
+        .prev {
+            left: 10px;
+        }
+        
+        .next {
+            right: 10px;
+        }
+        
+        .slider-dots {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: #bbb;
+            border-radius: 50%;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .dot.active {
+            background-color: #2E7D32;
+        }
+        
+        /* СТИЛИ ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ (ТЕЛЕФОНОВ) */
+        @media (max-width: 768px) {
+            /* 1. ФОН - исправляем для iOS/Android */
+            body {
+                font-size: 14px;
+                background-attachment: scroll !important;
+                background: url('images/image.jpg') center center / cover no-repeat;
+                -webkit-background-size: cover;
+                -moz-background-size: cover;
+                -o-background-size: cover;
+                min-height: 100vh;
+            }
+            
+            /* 2. НАВИГАЦИЯ - исправляем обрезку текста */
+            header {
+                padding: 10px 5px;
+            }
+            
+            header nav {
+                display: flex;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                justify-content: flex-start;
+                gap: 4px;
+                padding-bottom: 5px;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            header nav a {
+                padding: 8px 12px;
+                font-size: 0.85em;
+                white-space: nowrap;
+                flex-shrink: 0;
+                border-radius: 4px;
+            }
+            
+            .active {
+                padding: 8px 12px !important;
+            }
+            
+            /* 3. ОСНОВНОЙ КОНТЕНТ */
+            main {
+                max-width: 98%;
+                margin: 90px auto 15px;
+                padding: 12px;
+            }
+            
+            section {
+                padding: 15px;
+                margin-bottom: 30px;
+            }
+            
+            /* 4. СЛАЙДЕР */
+            .slider {
+                max-height: 220px;
+                border-radius: 6px;
+            }
+            
+            .slide img {
+                height: 220px;
+                border-radius: 6px;
+            }
+            
+            .slider-btn {
+                padding: 8px 12px;
+                font-size: 16px;
+            }
+            
+            /* 5. МОДАЛЬНОЕ ОКНО */
+            .modal-content {
+                width: 98%;
+                margin: 5% auto;
+                padding: 15px;
+                max-height: 85vh;
+            }
+            
+            /* 6. ГАЛЕРЕЯ */
+            .gallery-item {
+                padding: 10px;
+                margin: 6px 0;
+            }
+            
+            /* 7. ПОДВАЛ */
+            footer {
+                flex-direction: column;
+                text-align: center;
+                padding: 12px;
+                font-size: 0.9em;
+            }
+        }
+        
+        /* ДОПОЛНИТЕЛЬНЫЕ ИСПРАВЛЕНИЯ ДЛЯ ОЧЕНЬ МАЛЕНЬКИХ ЭКРАНОВ */
+        @media (max-width: 480px) {
+            header nav a {
+                padding: 6px 10px;
+                font-size: 0.8em;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+                margin-bottom: 5px;
+            }
+            
+            .modal-content {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Мир путешествий и приключений</h1>
+        <nav>
+            <a href="#home" class="active">Главная</a>
+            <a href="#about">Как выбрать место?</a>
+            <a href="#skills">Поддержка</a>
+            <a href="#gallery">Галерея</a>
+            <a href="#contact">Контакты</a>
+        </nav>
+    </header>
+    
+    <main>
+        <section id="home">
+            <h2>Добро пожаловать в мир путешествий!</h2>
+            <p>Откройте для себя некоторые удивительные места нашей планеты.</p>
+            <p><a href="#about">Узнайте как выбрать идеальное место для путешествия →</a></p>
+        </section>
+        
+        <section id="about">
+            <h2>Как выбрать место для поездки?</h2>
+            <p>Прислушайтесь к шепоту своего сердца — куда тянется ваша душа? А после представьте, что вы — компас, где одна стрелка — это зов мечты, а вторая — ваш бюджет. Позвольте им вместе нарисовать на карте ту единственную точку, где шум прибоя встречается с возможностями, а бескрайние просторы становятся продолжением вашего настроения. И тогда место само выберет вас, найдя гармонию между «хочу» и «могу».</p>
+            <p><a href="#gallery">Посмотреть фотографии путешествий →</a></p>
+        </section>
+        
+        <section id="skills">
+            <h2>Поддержка</h2>
+            <ul>
+                <li>Добро пожаловать на мой экспериментальный проект! Я очень надеюсь, что эти материалы помогут вам совершить собственные маленькие открытия и по-новому взглянуть на безграничный мир вокруг!😊 </li>
+            </ul>
+            <p><a href="#contact">Связаться со мной →</a></p>
+        </section>
+        
+        <section id="gallery">
+            <h2>Галерея путешествий</h2>
+            <p>Нажмите на место, чтобы увидеть фотографии и узнать больше:</p>
+            
+            <div class="gallery-item" onclick="openModalWithSlider('modal-switzerland')">
+                <h3>🌄 Швейцария</h3>
+                <p>Величественные Альпы и живописные долины</p>
+            </div>
+            
+            <div class="gallery-item" onclick="openModalWithSlider('modal-bali')">
+                <h3>🏖️ Бали</h3>
+                <p>Тропический рай с золотыми песками</p>
+            </div>
+            
+            <div class="gallery-item" onclick="openModalWithSlider('modal-germany')">
+                <h3>🏰 Германия</h3>
+                <p>Средневековая архитектура и сказочные пейзажи</p>
+            </div>
+            
+            <div class="gallery-item" onclick="openModalWithSlider('modal-japan')">
+                <h3>🗻 Фудзияма, Япония</h3>
+                <p>Символ Японии и священная гора</p>
+            </div>
+            
+            <p><a href="#home">Вернуться на главную →</a></p>
+        </section>
+        
+        <section id="contact">
+            <h2>Контакты</h2>
+            <p>Email: travel@example.travel</p>
+            <p>Телефон: +7 (***) *******</p>
+            <p><a href="#about">Узнать о выборе мест →</a></p>
+        </section>
+    </main>
+    
+    <footer style="display: flex; justify-content: space-between; align-items: center; padding: 20px; background: #808080; color: black;">
+        <p>© 2025 Красота природы</p>
+        <p><a href="#home" style="color: black; text-decoration: none;">↑ Наверх</a></p>
+    </footer>
+
+    <!-- Модальные окна со слайдерами -->
+    <div id="modal-switzerland" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal-switzerland')">&times;</span>
+            
+            <!-- Слайдер для Швейцарии -->
+            <div class="slider" id="switzerland-slider">
+                <div class="slides">
+                    <div class="slide active">
+                        <img src="images/image1.jpg" alt="Швейцария 1">
+                    </div>
+                    <div class="slide">
+                        <img src="images/image5.jpg" alt="Швейцария 2">
+                    </div>
+                    <div class="slide">
+                        <img src="images/image6.jpg" alt="Швейцария 3">
+                    </div>
+                    <div class="slide">
+                        <img src="images/image7.jpg" alt="Швейцария 4">
+                    </div>
+                </div>
+                <button class="slider-btn prev" onclick="changeSlide('switzerland-slider', -1)">&#10094;</button>
+                <button class="slider-btn next" onclick="changeSlide('switzerland-slider', 1)">&#10095;</button>
+                <div class="slider-dots" id="switzerland-dots">
+                    <span class="dot active" onclick="currentSlide('switzerland-slider', 0)"></span>
+                    <span class="dot" onclick="currentSlide('switzerland-slider', 1)"></span>
+                    <span class="dot" onclick="currentSlide('switzerland-slider', 2)"></span>
+                    <span class="dot" onclick="currentSlide('switzerland-slider', 3)"></span>
+                </div>
+            </div>
+            
+            <h2 class="modal-title">🌄 Швейцария</h2>
+            <p>Швейцарские Альпы — это не просто горы, это целый мир приключений и красоты. Здесь вы найдете:</p>
+            <ul>
+                <li>Величественные пики Юнгфрау и Маттерхорн</li>
+                <li>Кристально чистые альпийские озера</li>
+                <li>Уютные горные деревушки с традиционной архитектурой</li>
+                <li>Возможности для горнолыжного спорта круглый год</li>
+            </ul>
+            <p>Лучшее время для посещения: с июня по сентябрь для пеших походов, с декабря по март для катания на лыжах.</p>
+        </div>
+    </div>
+
+    <div id="modal-bali" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal-bali')">&times;</span>
+            
+            <!-- Слайдер для Бали -->
+            <div class="slider" id="bali-slider">
+                <div class="slides">
+                    <div class="slide active">
+                        <img src="images/image2.jpg" alt="Бали 1">
+                    </div>
+                    <div class="slide">
+                        <img src="images/image8.jpg" alt="Бали 2">
+                    </div>
+                    <div class="slide">
+                        <img src="images/image9.jpg" alt="Бали 3">
+                    </div>
+                </div>
+                <button class="slider-btn prev" onclick="changeSlide('bali-slider', -1)">&#10094;</button>
+                <button class="slider-btn next" onclick="changeSlide('bali-slider', 1)">&#10095;</button>
+                <div class="slider-dots" id="bali-dots">
+                    <span class="dot active" onclick="currentSlide('bali-slider', 0)"></span>
+                    <span class="dot" onclick="currentSlide('bali-slider', 1)"></span>
+                    <span class="dot" onclick="currentSlide('bali-slider', 2)"></span>
+                </div>
+            </div>
+            
+            <h2 class="modal-title">🏖️ Бали</h2>
+            <p>Бали — тропический рай, где мечты становятся реальностью. На этом острове вас ждут:</p>
+            <ul>
+                <li>Бесконечные пляжи с белым песком</li>
+                <li>Кристально чистая вода для дайвинга и сноркелинга</li>
+                <li>Древние храмы и богатая культура</li>
+                <li>Аутентичная балийская кухня</li>
+            </ul>
+            <p>Обязательно посетите храм Танах Лот на закате — это незабываемое зрелище!</p>
+        </div>
+    </div>
+
+    <div id="modal-germany" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal-germany')">&times;</span>
+            
+            <!-- Слайдер для Германии -->
+            <div class="slider" id="germany-slider">
+                <div class="slides">
+                    <div class="slide active">
+                        <img src="images/image3.jpg" alt="Германия 1">
+                    </div>
+                    <div class="slide">
+                        <img src="images/image10.jpg" alt="Германия 2">
+                    </div>
+                    <div class="slide">
+                        <img src="images/image11.jpg" alt="Германия 3">
+                    </div>
+                </div>
+                <button class="slider-btn prev" onclick="changeSlide('germany-slider', -1)">&#10094;</button>
+                <button class="slider-btn next" onclick="changeSlide('germany-slider', 1)">&#10095;</button>
+                <div class="slider-dots" id="germany-dots">
+                    <span class="dot active" onclick="currentSlide('germany-slider', 0)"></span>
+                    <span class="dot" onclick="currentSlide('germany-slider', 1)"></span>
+                    <span class="dot" onclick="currentSlide('germany-slider', 2)"></span>
+                </div>
+            </div>
+            
+            <h2 class="modal-title">🏰 Германия</h2>
+            <p>Погрузитесь в сказку, посещая величественные замки Германии:</p>
+            <ul>
+                <li>Нойшванштайн — вдохновение для замка Спящей красавицы</li>
+                <li>Гейдельбергский замок — романтичные руины над старым городом</li>
+                <li>Замок Эльц — прекрасно сохранившийся средневековый замок</li>
+                <li>Шверинский замок — расположенный на острове дворец</li>
+            </ul>
+            <p>Многие замки расположены вдоль "Романтической дороги" — популярного туристического маршрута.</p>
+        </div>
+    </div>
+
+    <div id="modal-japan" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal-japan')">&times;</span>
+            
+            <!-- Слайдер для Японии -->
+            <div class="slider" id="japan-slider">
+                <div class="slides">
+                    <div class="slide active">
+                        <img src="images/image4.jpg" alt="Япония 1">
+                    </div>
+                    <div class="slide">
+                        <img src="images/image12.jpg" alt="Япония 2">
+                    </div>
+                    <div class="slide">
+                        <img src="images/image13.jpg" alt="Япония 3">
+                    </div>
+                </div>
+                <button class="slider-btn prev" onclick="changeSlide('japan-slider', -1)">&#10094;</button>
+                <button class="slider-btn next" onclick="changeSlide('japan-slider', 1)">&#10095;</button>
+                <div class="slider-dots" id="japan-dots">
+                    <span class="dot active" onclick="currentSlide('japan-slider', 0)"></span>
+                    <span class="dot" onclick="currentSlide('japan-slider', 1)"></span>
+                    <span class="dot" onclick="currentSlide('japan-slider', 2)"></span>
+                </div>
+            </div>
+            
+            <h2 class="modal-title">🗻 Фудзияма, Япония</h2>
+            <p>Фудзияма — не просто гора, а национальный символ Японии и объект поклонения:</p>
+            <ul>
+                <li>Высота: 3776 метров</li>
+                <li>Сезон восхождений: с июля по август</li>
+                <li>Входит в список Всемирного наследия ЮНЕСКО</li>
+                <li>Окружена пятью озерами с живописными видами</li>
+            </ul>
+            <p>Для лучших видов на гору посетите озеро Кавагути или храм Чурето Пагода в период цветения сакуры.</p>
+        </div>
+    </div>
+
+    <script>
+        // Добавляем активный класс к текущей ссылке
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function() {
+                document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // Плавная прокрутка с учетом фиксированного заголовка
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Функции для модальных окон
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Закрытие модального окна при клике вне его
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        // Закрытие модального окна при нажатии Escape
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        });
+
+        // Функции для слайдера
+        let currentSlideIndex = 0;
+
+        function openModalWithSlider(modalId) {
+            openModal(modalId);
+            currentSlideIndex = 0; // Сбрасываем на первый слайд при открытии
+            // Сброс всех слайдеров к первому слайду
+            document.querySelectorAll('.slides').forEach(slides => {
+                slides.style.transform = 'translateX(0)';
+            });
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+            document.querySelectorAll('.dot').forEach(dot => {
+                dot.classList.remove('active');
+            });
+            // Активируем первые слайды и точки
+            document.querySelectorAll('.slide:first-child').forEach(slide => {
+                slide.classList.add('active');
+            });
+            document.querySelectorAll('.dot:first-child').forEach(dot => {
+                dot.classList.add('active');
+            });
+        }
+
+        function changeSlide(sliderId, direction) {
+            const slider = document.getElementById(sliderId);
+            const slides = slider.querySelector('.slides');
+            const dots = slider.querySelectorAll('.dot');
+            const totalSlides = slides.children.length;
+            
+            // Находим текущий активный слайд
+            let activeIndex = 0;
+            for (let i = 0; i < totalSlides; i++) {
+                if (slides.children[i].classList.contains('active')) {
+                    activeIndex = i;
+                    break;
+                }
+            }
+            
+            // Вычисляем новый индекс
+            let newIndex = (activeIndex + direction + totalSlides) % totalSlides;
+            
+            // Обновляем слайды
+            slides.style.transform = `translateX(-${newIndex * 100}%)`;
+            
+            // Обновляем активные классы
+            slides.children[activeIndex].classList.remove('active');
+            slides.children[newIndex].classList.add('active');
+            
+            // Обновляем точки
+            dots[activeIndex].classList.remove('active');
+            dots[newIndex].classList.add('active');
+        }
+
+        function currentSlide(sliderId, slideIndex) {
+            const slider = document.getElementById(sliderId);
+            const slides = slider.querySelector('.slides');
+            const dots = slider.querySelectorAll('.dot');
+            const totalSlides = slides.children.length;
+            
+            // Находим текущий активный слайд
+            let activeIndex = 0;
+            for (let i = 0; i < totalSlides; i++) {
+                if (slides.children[i].classList.contains('active')) {
+                    activeIndex = i;
+                    break;
+                }
+            }
+            
+            // Обновляем слайды
+            slides.style.transform = `translateX(-${slideIndex * 100}%)`;
+            
+            // Обновляем активные классы
+            slides.children[activeIndex].classList.remove('active');
+            slides.children[slideIndex].classList.add('active');
+            
+            // Обновляем точки
+            dots[activeIndex].classList.remove('active');
+            dots[slideIndex].classList.add('active');
+        }
+    </script>
+</body>
+</html>
